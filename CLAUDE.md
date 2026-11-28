@@ -32,7 +32,8 @@ If any synchronization cannot be established, **report the drift explicitly**.
 ## Workflow for "fix this issue" / "implement this requirement"
 
 1. Understand the intent → create a change package (`.sdlc/changes/CHG-YYYY-NNNN/`).
-2. Analyze impact → identify requirements, architecture, NFRs, contracts, tests, ADRs, docs.
+2. Analyze impact → `sdlc change impact <ID> --files <paths you will touch>`; read every
+   DIRECT and INDIRECT item: those are the artifacts that may become stale.
 3. Plan (`plan.md`) including a verification plan.
 4. Implement.
 5. Verify → record evidence in `verification.yaml`.
@@ -46,7 +47,8 @@ If any synchronization cannot be established, **report the drift explicitly**.
 | `python -m sdlc_harness validate [--json] [--strict]` | available (Phase 1) |
 | `change create / list / show / validate / transition / approve` | available (Phase 2) |
 | `graph build [--check] / show / map / lint / export` | available (Phase 3) |
-| `change impact / plan / verify`, `reconcile`, `drift`, `status` | planned (Phases 4–8) |
+| `change impact CHG [--files/--added/--deleted/--renamed/--seed]`, `impact` (preview) | available (Phase 4) |
+| `change plan / verify`, `reconcile`, `drift`, `status` | planned (Phases 5–8) |
 
 Until a command exists, do not claim its result. Say what is not yet automated.
 
@@ -74,6 +76,7 @@ that evidence.
 - `sdlc_harness/schemas/` — shipped YAML schemas (copied into `.sdlc/schemas/` by `init`)
 - `sdlc_harness/changes/` — change package lifecycle, preconditions, ID allocation
 - `sdlc_harness/graph/` — SDLC graph builder, file→node mapping, traceability lint, store
+- `sdlc_harness/impact/` — impact analyzer (seeding, propagation rules, risk, recording)
 - `sdlc_harness/workspace.py` (file access protocol), `pyast.py` (imports/tests/symbols)
 - `sdlc_harness/cli.py` — CLI (`cli_change.py` for `sdlc change`); `scaffold.py` — `sdlc init`; `paths.py` — repository layout
 - `tests/fixtures/auth_repo/` — authentication scenario used by tests and the demo

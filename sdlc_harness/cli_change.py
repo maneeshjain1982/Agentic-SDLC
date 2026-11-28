@@ -6,6 +6,7 @@ import argparse
 import json
 from typing import Any
 
+from sdlc_harness import cli_impact
 from sdlc_harness.changes import (
     STATES,
     ChangeError,
@@ -268,6 +269,8 @@ def register(commands: Any) -> None:
     approve.add_argument("--note")
     add_root_argument(approve)
     approve.set_defaults(handler=_cmd_approve)
+
+    cli_impact.register_change_subcommand(sub)
 
 
 __all__ = ["SdlcPaths", "register"]
