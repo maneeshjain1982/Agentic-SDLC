@@ -104,10 +104,30 @@ def _equal(a: Any, b: Any) -> bool:
     return bool(a == b)
 
 
+_DOCUMENT_CACHE: dict[tuple[Any, ...], dict[str, dict[str, Any]]] = {}
+
+
 def load_schema_documents(directory: Path) -> dict[str, dict[str, Any]]:
-    """Read every ``*.schema.yaml`` in ``directory``, keyed by ``$id``."""
+    """Read every ``*.schema.yaml`` in ``directory``, keyed by ``$id``.
+
+    Results are cached per directory and invalidated when any file's size or
+    modification time changes. Callers must treat the documents as read-only.
+    """
+    paths = sorted(directory.glob(f"*{SCHEMA_SUFFIX}"))
+    signature = (
+        str(directory.resolve()),
+        *((p.name, p.stat().st_mtime_ns, p.stat().st_size) for p in paths),
+    )
+    cached = _DOCUMENT_CACHE.get(signature)
+    if cached is None:
+        cached = _read_schema_documents(paths)
+        _DOCUMENT_CACHE[signature] = cached
+    return dict(cached)
+
+
+def _read_schema_documents(paths: list[Path]) -> dict[str, dict[str, Any]]:
     documents: dict[str, dict[str, Any]] = {}
-    for path in sorted(directory.glob(f"*{SCHEMA_SUFFIX}")):
+    for path in paths:
         try:
             doc = load_yaml_file(path)
         except YamlError as exc:

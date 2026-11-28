@@ -90,6 +90,6 @@ def test_cli_discovers_root_from_subdirectory(
     auth_repo: SdlcPaths, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     nested = auth_repo.root / "app" / "auth"
-    nested.mkdir(parents=True)
+    nested.mkdir(parents=True, exist_ok=True)
     monkeypatch.chdir(nested)
     assert main(["validate"]) == EXIT_OK

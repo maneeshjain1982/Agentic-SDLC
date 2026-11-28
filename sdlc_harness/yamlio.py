@@ -15,8 +15,12 @@ import yaml
 _TIMESTAMP_TAG = "tag:yaml.org,2002:timestamp"
 
 
-class _SdlcLoader(yaml.SafeLoader):  # type: ignore[misc]  # untyped base
-    """SafeLoader without implicit timestamp resolution."""
+# libyaml's C parser when available (same safe semantics, much faster).
+_BaseLoader = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+class _SdlcLoader(_BaseLoader):  # type: ignore[misc,valid-type]  # untyped base
+    """Safe loader without implicit timestamp resolution."""
 
 
 _SdlcLoader.yaml_implicit_resolvers = {

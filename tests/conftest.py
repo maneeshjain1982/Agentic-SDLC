@@ -11,6 +11,9 @@ from sdlc_harness.paths import SdlcPaths
 FIXTURES = Path(__file__).parent / "fixtures"
 AUTH_REPO = FIXTURES / "auth_repo"
 
+# Fixture repositories contain their own tests; never collect them here.
+collect_ignore_glob = ["fixtures/*"]
+
 
 @pytest.fixture(scope="session")
 def registry() -> SchemaRegistry:

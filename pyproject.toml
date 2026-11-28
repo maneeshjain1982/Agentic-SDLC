@@ -39,6 +39,7 @@ ignore = ["S101"]  # assert is fine in tests
 python_version = "3.11"
 strict = true
 files = ["sdlc_harness", "tests"]
+exclude = ["tests/fixtures/"]
 
 [[tool.mypy.overrides]]
 module = ["yaml", "yaml.*"]

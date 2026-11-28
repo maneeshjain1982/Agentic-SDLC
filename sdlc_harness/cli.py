@@ -13,7 +13,7 @@ from collections import Counter
 from collections.abc import Sequence
 from pathlib import Path
 
-from sdlc_harness import __version__, cli_change
+from sdlc_harness import __version__, cli_change, cli_graph
 from sdlc_harness.cli_support import (
     EXIT_FAILED,
     EXIT_OK,
@@ -94,6 +94,7 @@ def build_parser() -> argparse.ArgumentParser:
     validate.set_defaults(handler=_cmd_validate)
 
     cli_change.register(commands)
+    cli_graph.register(commands)
     return parser
 
 

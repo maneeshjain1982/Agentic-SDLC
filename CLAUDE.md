@@ -45,7 +45,8 @@ If any synchronization cannot be established, **report the drift explicitly**.
 | `python -m sdlc_harness init [path]` | available (Phase 1) |
 | `python -m sdlc_harness validate [--json] [--strict]` | available (Phase 1) |
 | `change create / list / show / validate / transition / approve` | available (Phase 2) |
-| `change impact / plan / verify`, `reconcile`, `drift`, `status`, `graph` | planned (Phases 3–8) |
+| `graph build [--check] / show / map / lint / export` | available (Phase 3) |
+| `change impact / plan / verify`, `reconcile`, `drift`, `status` | planned (Phases 4–8) |
 
 Until a command exists, do not claim its result. Say what is not yet automated.
 
@@ -57,7 +58,12 @@ python -m ruff check .        # lint
 python -m ruff format --check .
 python -m mypy                # strict type checking
 python -m sdlc_harness validate --strict
+python -m sdlc_harness graph build --check   # stored graph matches artifacts + code
+python -m sdlc_harness graph lint            # traceability
 ```
+
+When you change artifacts in `.sdlc/` or add/move code files, run
+`python -m sdlc_harness graph build` and commit the regenerated graph.
 
 Every phase ends with all of the above passing; never declare a phase complete without
 that evidence.
@@ -67,6 +73,8 @@ that evidence.
 - `sdlc_harness/model/` — schemas validator (`schema.py`), loader (`loader.py`), artifact types
 - `sdlc_harness/schemas/` — shipped YAML schemas (copied into `.sdlc/schemas/` by `init`)
 - `sdlc_harness/changes/` — change package lifecycle, preconditions, ID allocation
+- `sdlc_harness/graph/` — SDLC graph builder, file→node mapping, traceability lint, store
+- `sdlc_harness/workspace.py` (file access protocol), `pyast.py` (imports/tests/symbols)
 - `sdlc_harness/cli.py` — CLI (`cli_change.py` for `sdlc change`); `scaffold.py` — `sdlc init`; `paths.py` — repository layout
 - `tests/fixtures/auth_repo/` — authentication scenario used by tests and the demo
 - `docs/` — component documentation

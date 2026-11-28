@@ -52,7 +52,7 @@ properties:
       properties:
         node: {$ref: 'common#/$defs/non_empty_string'}
         node_kind:
-          enum: [requirement, nfr, component, contract, adr, test, code, doc]
+          enum: [requirement, nfr, component, contract, adr, test, code, doc, metric]
         classification: {$ref: 'common#/$defs/impact_class'}
         risk: {$ref: 'common#/$defs/level'}
         reason: {$ref: 'common#/$defs/non_empty_string'}

@@ -93,9 +93,11 @@ class Issue:
     severity: Severity
     location: str
     message: str
+    code: str = ""
 
     def __str__(self) -> str:
-        return f"{self.severity.upper()} {self.location}: {self.message}"
+        tag = f" [{self.code}]" if self.code else ""
+        return f"{self.severity.upper()}{tag} {self.location}: {self.message}"
 
 
 @dataclass(frozen=True)
