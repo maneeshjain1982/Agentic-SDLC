@@ -1,0 +1,29 @@
+$id: drift
+title: Drift Finding
+description: >
+  One explicit inconsistency between lifecycle artifacts and the repository.
+  Every finding must carry at least one evidence item; when evidence is absent,
+  an evidence item of kind 'missing' states what was expected and not found.
+type: object
+required: [id, type, severity, subject, constraint, evidence, recommendation]
+additionalProperties: false
+properties:
+  id: {type: string, pattern: '^DRIFT-\d+$'}
+  type: {$ref: 'common#/$defs/drift_type'}
+  severity: {$ref: 'common#/$defs/level'}
+  subject:
+    description: The artifact ID or file the drift is about.
+    $ref: 'common#/$defs/non_empty_string'
+  related: {$ref: 'common#/$defs/string_list'}
+  constraint:
+    description: The rule or expectation that is violated.
+    $ref: 'common#/$defs/non_empty_string'
+  evidence:
+    type: array
+    minItems: 1
+    items: {$ref: 'common#/$defs/evidence_item'}
+  impact: {type: string}
+  recommendation: {$ref: 'common#/$defs/non_empty_string'}
+  blocking:
+    description: True if this finding fails the gate.
+    type: boolean

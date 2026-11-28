@@ -1,0 +1,21 @@
+id: REQ-AUTH-001
+kind: requirement
+title: Fast user authentication
+version: 1
+status: approved
+owner: identity-team
+criticality: HIGH
+statement: User authentication shall complete within 200 ms P95.
+business_intent: Users must be able to sign in without noticeable delay; slow sign-in causes abandonment.
+acceptance_criteria:
+  - id: AC-1
+    text: A request with a valid token is authenticated.
+  - id: AC-2
+    text: P95 authentication latency stays below 200 ms under nominal load.
+nfrs: [NFR-PERF-001]
+components: [ARCH-AUTH-SERVICE]
+contracts: [API-AUTH-TOKEN]
+verified_by:
+  - tests/test_auth.py::test_valid_token_authenticates
+  - tests/test_auth_latency.py::test_p95_latency_under_budget
+documented_in: [docs/authentication.md]

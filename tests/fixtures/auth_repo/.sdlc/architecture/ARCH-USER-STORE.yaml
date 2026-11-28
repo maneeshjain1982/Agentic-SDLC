@@ -1,0 +1,9 @@
+id: ARCH-USER-STORE
+kind: component
+title: User Store
+version: 1
+status: active
+owner: identity-team
+criticality: HIGH
+layer: data
+code: ["app/users/**/*.py"]

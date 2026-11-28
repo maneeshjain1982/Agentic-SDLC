@@ -1,0 +1,53 @@
+$id: nfr
+title: Non-Functional Requirement
+description: >
+  A measurable quality attribute. Stored as .sdlc/nfr/<ID>.yaml.
+  'threshold' defines the pass criterion for metric evidence; 'code_rules'
+  define deterministic static checks against implementation files.
+type: object
+required: [id, kind, title, version, status, criticality, category, statement, evidence_required]
+additionalProperties: false
+properties:
+  id: {$ref: 'common#/$defs/nfr_id'}
+  kind: {const: nfr}
+  title: {$ref: 'common#/$defs/non_empty_string'}
+  version: {type: integer, minimum: 1}
+  status: {$ref: 'common#/$defs/artifact_status'}
+  owner: {type: string}
+  criticality: {$ref: 'common#/$defs/level'}
+  category:
+    enum: [performance, security, reliability, scalability, availability, memory, cpu, cost, observability, privacy]
+  statement: {$ref: 'common#/$defs/non_empty_string'}
+  description: {type: string}
+  metric:
+    description: Name of the metric that evidence must report (e.g. auth_latency_p95_ms).
+    type: string
+    pattern: '^[a-z][a-z0-9_]*$'
+  threshold: {$ref: 'common#/$defs/threshold'}
+  evidence_required:
+    description: Kinds of evidence needed before this NFR can be considered verified.
+    type: array
+    minItems: 1
+    uniqueItems: true
+    items: {enum: [test, runtime, static]}
+  applies_to:
+    description: Architecture components constrained by this NFR.
+    $ref: 'common#/$defs/component_ids'
+  verified_by: {$ref: 'common#/$defs/test_list'}
+  code_rules:
+    type: array
+    items:
+      type: object
+      required: [id, type, description, pattern]
+      additionalProperties: false
+      properties:
+        id: {type: string, pattern: '^[A-Z0-9]+(-[A-Z0-9]+)*$'}
+        type: {enum: [forbidden_pattern, required_pattern]}
+        description: {$ref: 'common#/$defs/non_empty_string'}
+        pattern:
+          description: Python regular expression searched in matching files.
+          $ref: 'common#/$defs/non_empty_string'
+        paths: {$ref: 'common#/$defs/path_list'}
+        severity: {$ref: 'common#/$defs/level'}
+  documented_in: {$ref: 'common#/$defs/path_list'}
+  links: {$ref: 'common#/$defs/links'}

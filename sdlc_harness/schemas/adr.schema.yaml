@@ -1,0 +1,47 @@
+$id: adr
+title: Architecture Decision Record
+description: >
+  A recorded architecture decision. Stored as .sdlc/decisions/<ID>.yaml.
+  'constraints' turn the decision into deterministic, checkable rules.
+type: object
+required: [id, kind, title, status, date, context, decision]
+additionalProperties: false
+properties:
+  id: {$ref: 'common#/$defs/adr_id'}
+  kind: {const: adr}
+  title: {$ref: 'common#/$defs/non_empty_string'}
+  version: {type: integer, minimum: 1}
+  status: {enum: [proposed, accepted, deprecated, superseded]}
+  owner: {type: string}
+  criticality: {$ref: 'common#/$defs/level'}
+  date: {$ref: 'common#/$defs/timestamp'}
+  context: {$ref: 'common#/$defs/non_empty_string'}
+  decision: {$ref: 'common#/$defs/non_empty_string'}
+  consequences: {type: string}
+  affects:
+    description: Artifacts governed by this decision.
+    $ref: 'common#/$defs/artifact_ids'
+  supersedes: {$ref: 'common#/$defs/adr_ids'}
+  constraints:
+    type: array
+    items:
+      type: object
+      required: [id, type, description]
+      additionalProperties: false
+      properties:
+        id: {type: string, pattern: '^[A-Z0-9]+(-[A-Z0-9]+)*$'}
+        type:
+          enum: [symbol_ownership, forbidden_import, forbidden_pattern, required_pattern]
+        description: {$ref: 'common#/$defs/non_empty_string'}
+        symbol:
+          description: "symbol_ownership: function/class name that only 'owner' may define."
+          type: string
+        owner: {$ref: 'common#/$defs/component_id'}
+        module:
+          description: "forbidden_import: module name (prefix match)."
+          type: string
+        pattern: {type: string}
+        paths: {$ref: 'common#/$defs/path_list'}
+        severity: {$ref: 'common#/$defs/level'}
+  documented_in: {$ref: 'common#/$defs/path_list'}
+  links: {$ref: 'common#/$defs/links'}

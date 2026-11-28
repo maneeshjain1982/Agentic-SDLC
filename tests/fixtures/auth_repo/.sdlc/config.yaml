@@ -1,0 +1,18 @@
+# SDLC harness configuration. Validated against .sdlc/schemas/config.schema.yaml.
+version: 1
+
+# Branch that git diffs are computed against.
+base_branch: main
+
+# Files whose modification is a material change and requires a change package.
+material_paths:
+  - "**/*.py"
+
+# Never material (takes precedence over material_paths).
+exempt_paths:
+  - ".sdlc/**"
+  - "docs/**"
+  - "**/*.md"
+
+# Changes at or above this risk need a recorded human approval in change.yaml.
+approval_required_at: HIGH

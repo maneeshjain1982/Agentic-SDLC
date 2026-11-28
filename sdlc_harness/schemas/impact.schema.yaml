@@ -1,0 +1,65 @@
+$id: impact
+title: Impact Analysis
+description: >
+  Output of the impact analyzer for one change package
+  (.sdlc/changes/<CHANGE-ID>/impact.yaml). Answers "what else could become stale?".
+type: object
+required: [change_id, kind, generated_at, seeds, items, overall_risk]
+additionalProperties: false
+properties:
+  change_id: {$ref: 'common#/$defs/change_id'}
+  kind: {const: impact}
+  generated_at: {$ref: 'common#/$defs/timestamp'}
+  git:
+    type: object
+    additionalProperties: false
+    properties:
+      base: {type: string}
+      head: {type: string}
+  changed_files:
+    type: array
+    items:
+      type: object
+      required: [path, status]
+      additionalProperties: false
+      properties:
+        path: {$ref: 'common#/$defs/non_empty_string'}
+        status:
+          description: A=added, M=modified, D=deleted, R=renamed.
+          enum: [A, M, D, R]
+        old_path: {type: string}
+  changed_interfaces:
+    type: array
+    items:
+      type: object
+      required: [file, symbol, change]
+      additionalProperties: false
+      properties:
+        file: {$ref: 'common#/$defs/non_empty_string'}
+        symbol: {$ref: 'common#/$defs/non_empty_string'}
+        change: {enum: [added, removed, signature_changed]}
+        before: {type: string}
+        after: {type: string}
+  seeds:
+    description: Graph nodes the analysis started from (mapped from changed files or the request).
+    $ref: 'common#/$defs/string_list'
+  items:
+    type: array
+    items:
+      type: object
+      required: [node, node_kind, classification, risk, reason]
+      additionalProperties: false
+      properties:
+        node: {$ref: 'common#/$defs/non_empty_string'}
+        node_kind:
+          enum: [requirement, nfr, component, contract, adr, test, code, doc]
+        classification: {$ref: 'common#/$defs/impact_class'}
+        risk: {$ref: 'common#/$defs/level'}
+        reason: {$ref: 'common#/$defs/non_empty_string'}
+        path:
+          description: Graph path from a seed to this node.
+          $ref: 'common#/$defs/string_list'
+  overall_risk: {$ref: 'common#/$defs/level'}
+  unmapped_files:
+    description: Changed files that no graph node claims - itself a traceability gap.
+    $ref: 'common#/$defs/path_list'

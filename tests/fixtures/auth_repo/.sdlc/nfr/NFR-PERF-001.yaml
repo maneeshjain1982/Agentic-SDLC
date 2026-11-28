@@ -1,0 +1,21 @@
+id: NFR-PERF-001
+kind: nfr
+title: Authentication latency budget
+version: 1
+status: approved
+owner: identity-team
+criticality: HIGH
+category: performance
+statement: P95 authentication latency shall be below 200 ms.
+metric: auth_latency_p95_ms
+threshold: {op: "<", value: 200, unit: ms}
+evidence_required: [test]
+applies_to: [ARCH-AUTH-SERVICE]
+verified_by: [tests/test_auth_latency.py::test_p95_latency_under_budget]
+code_rules:
+  - id: NO-BLOCKING-SLEEP
+    type: forbidden_pattern
+    description: The authentication path must not block on sleeps.
+    pattern: 'time\.sleep\('
+    paths: ["app/auth/**/*.py"]
+    severity: HIGH

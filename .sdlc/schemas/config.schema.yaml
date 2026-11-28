@@ -1,0 +1,20 @@
+$id: config
+title: Harness Configuration
+description: Repository-level harness settings (.sdlc/config.yaml).
+type: object
+required: [version, base_branch]
+additionalProperties: false
+properties:
+  version: {enum: [1]}
+  base_branch:
+    description: Branch that git diffs are computed against.
+    $ref: 'common#/$defs/non_empty_string'
+  material_paths:
+    description: Globs whose modification is a material change requiring a change package.
+    $ref: 'common#/$defs/path_list'
+  exempt_paths:
+    description: Globs never treated as material (takes precedence over material_paths).
+    $ref: 'common#/$defs/path_list'
+  approval_required_at:
+    description: Minimum change risk that requires a recorded human approval.
+    $ref: 'common#/$defs/level'

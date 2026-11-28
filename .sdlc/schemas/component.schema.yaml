@@ -1,0 +1,39 @@
+$id: component
+title: Architecture Component
+description: >
+  A unit of architecture with an owned code area, owned APIs and dependency
+  rules. Stored as .sdlc/architecture/<ID>.yaml. 'code' globs map source files
+  to this component and are the main bridge from git diffs into the SDLC graph.
+type: object
+required: [id, kind, title, version, status, criticality, layer, code]
+additionalProperties: false
+properties:
+  id: {$ref: 'common#/$defs/component_id'}
+  kind: {const: component}
+  title: {$ref: 'common#/$defs/non_empty_string'}
+  version: {type: integer, minimum: 1}
+  status: {$ref: 'common#/$defs/artifact_status'}
+  owner: {type: string}
+  criticality: {$ref: 'common#/$defs/level'}
+  description: {type: string}
+  layer:
+    enum: [presentation, edge, application, domain, infrastructure, data, external]
+  responsibilities: {$ref: 'common#/$defs/string_list'}
+  code:
+    description: Repository-relative glob patterns of the files this component owns.
+    $ref: 'common#/$defs/path_list'
+  owns_apis: {$ref: 'common#/$defs/contract_ids'}
+  allowed_dependencies:
+    description: Components this component may depend on. Anything else is architecture drift.
+    $ref: 'common#/$defs/component_ids'
+  forbidden_imports:
+    description: Module names (prefix match) that code in this component must not import.
+    $ref: 'common#/$defs/string_list'
+  security_boundary:
+    description: True if this component enforces a trust boundary.
+    type: boolean
+  assumptions:
+    description: Performance / capacity / security assumptions the design relies on.
+    $ref: 'common#/$defs/string_list'
+  documented_in: {$ref: 'common#/$defs/path_list'}
+  links: {$ref: 'common#/$defs/links'}

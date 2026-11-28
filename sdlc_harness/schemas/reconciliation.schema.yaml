@@ -1,0 +1,42 @@
+$id: reconciliation
+title: Reconciliation Result
+description: >
+  Desired SDLC state compared against observed repository state
+  (.sdlc/changes/<CHANGE-ID>/reconciliation.yaml). Deterministic: produced by the
+  reconciliation engine from evidence; guardian agent opinions are advisory only.
+type: object
+required: [change_id, kind, generated_at, result, dimensions, drift]
+additionalProperties: false
+properties:
+  change_id: {$ref: 'common#/$defs/change_id'}
+  kind: {const: reconciliation}
+  generated_at: {$ref: 'common#/$defs/timestamp'}
+  git_sha: {type: string}
+  result: {$ref: 'common#/$defs/verdict'}
+  dimensions:
+    type: object
+    required: [requirements, architecture, nfr, contracts, tests, adr, docs]
+    additionalProperties: false
+    properties:
+      requirements: {$ref: 'common#/$defs/verdict'}
+      architecture: {$ref: 'common#/$defs/verdict'}
+      nfr: {$ref: 'common#/$defs/verdict'}
+      contracts: {$ref: 'common#/$defs/verdict'}
+      tests: {$ref: 'common#/$defs/verdict'}
+      adr: {$ref: 'common#/$defs/verdict'}
+      docs: {$ref: 'common#/$defs/verdict'}
+  drift:
+    type: array
+    items: {$ref: 'drift#'}
+  advisory:
+    description: Verdicts reported by guardian agents. Never used to compute 'result'.
+    type: array
+    items:
+      type: object
+      required: [agent, verdict, summary]
+      additionalProperties: false
+      properties:
+        agent: {$ref: 'common#/$defs/non_empty_string'}
+        verdict: {$ref: 'common#/$defs/guardian_verdict'}
+        summary: {type: string}
+  summary: {type: string}

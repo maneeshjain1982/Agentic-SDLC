@@ -1,0 +1,47 @@
+$id: contract
+title: API / Contract
+description: >
+  An interface owned by one component and consumed by others.
+  Stored as .sdlc/contracts/<ID>.yaml.
+type: object
+required: [id, kind, title, version, status, criticality, owner_component, style, operations]
+additionalProperties: false
+properties:
+  id: {$ref: 'common#/$defs/contract_id'}
+  kind: {const: contract}
+  title: {$ref: 'common#/$defs/non_empty_string'}
+  version: {type: integer, minimum: 1}
+  status: {$ref: 'common#/$defs/artifact_status'}
+  owner: {type: string}
+  criticality: {$ref: 'common#/$defs/level'}
+  description: {type: string}
+  owner_component: {$ref: 'common#/$defs/component_id'}
+  style: {enum: [python, openapi, grpc, event]}
+  spec_path:
+    description: Optional path to an external spec file (OpenAPI document, .proto, ...).
+    type: string
+  operations:
+    type: array
+    minItems: 1
+    items:
+      type: object
+      required: [name]
+      additionalProperties: false
+      properties:
+        name: {$ref: 'common#/$defs/non_empty_string'}
+        signature:
+          description: "For style 'python': the expected signature, e.g. 'validate_token(token: str) -> AuthResult'."
+          type: string
+        method: {enum: [GET, POST, PUT, PATCH, DELETE]}
+        path: {type: string}
+        errors: {$ref: 'common#/$defs/string_list'}
+        description: {type: string}
+  consumers:
+    description: Components that call this contract; they are impacted by any change to it.
+    $ref: 'common#/$defs/component_ids'
+  compatibility:
+    description: strict = no signature change without a new version; backward = additive only.
+    enum: [strict, backward, none]
+  verified_by: {$ref: 'common#/$defs/test_list'}
+  documented_in: {$ref: 'common#/$defs/path_list'}
+  links: {$ref: 'common#/$defs/links'}

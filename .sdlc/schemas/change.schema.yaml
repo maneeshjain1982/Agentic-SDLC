@@ -1,0 +1,58 @@
+$id: change
+title: Change Package
+description: >
+  The unit of material change. Stored as .sdlc/changes/<CHANGE-ID>/change.yaml
+  alongside impact.yaml, plan.md, verification.yaml and reconciliation.yaml.
+type: object
+required: [id, kind, title, intent, description, source, state, risk, created_at]
+additionalProperties: false
+properties:
+  id: {$ref: 'common#/$defs/change_id'}
+  kind: {const: change}
+  title: {$ref: 'common#/$defs/non_empty_string'}
+  intent:
+    description: The business intent - why this change matters, in business terms.
+    $ref: 'common#/$defs/non_empty_string'
+  description: {$ref: 'common#/$defs/non_empty_string'}
+  source:
+    type: object
+    required: [type]
+    additionalProperties: false
+    properties:
+      type: {enum: [incident, requirement, enhancement, defect, refactor, security, other]}
+      reference: {type: string}
+  state: {$ref: 'common#/$defs/change_state'}
+  risk: {$ref: 'common#/$defs/level'}
+  material:
+    description: False only for changes that cannot affect behaviour (typos, formatting).
+    type: boolean
+  created_at: {$ref: 'common#/$defs/timestamp'}
+  created_by: {type: string}
+  affected:
+    description: Lifecycle artifacts this change is expected to touch or re-verify.
+    type: object
+    additionalProperties: false
+    properties:
+      requirements: {$ref: 'common#/$defs/requirement_ids'}
+      nfrs: {$ref: 'common#/$defs/nfr_ids'}
+      architecture: {$ref: 'common#/$defs/component_ids'}
+      contracts: {$ref: 'common#/$defs/contract_ids'}
+      adrs: {$ref: 'common#/$defs/adr_ids'}
+      tests: {$ref: 'common#/$defs/test_list'}
+      docs: {$ref: 'common#/$defs/path_list'}
+  approvals:
+    type: array
+    items: {$ref: 'common#/$defs/approval'}
+  history:
+    description: State transitions, appended by `sdlc change transition`.
+    type: array
+    items:
+      type: object
+      required: [state, at]
+      additionalProperties: false
+      properties:
+        from: {$ref: 'common#/$defs/change_state'}
+        state: {$ref: 'common#/$defs/change_state'}
+        at: {$ref: 'common#/$defs/timestamp'}
+        by: {type: string}
+        note: {type: string}

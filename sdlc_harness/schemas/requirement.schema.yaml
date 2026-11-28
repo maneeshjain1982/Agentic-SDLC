@@ -1,0 +1,40 @@
+$id: requirement
+title: Requirement
+description: >
+  A functional requirement derived from business intent. Stored as
+  .sdlc/requirements/<ID>.yaml; the file name stem must equal the id.
+type: object
+required: [id, kind, title, version, status, criticality, statement]
+additionalProperties: false
+properties:
+  id: {$ref: 'common#/$defs/requirement_id'}
+  kind: {const: requirement}
+  title: {$ref: 'common#/$defs/non_empty_string'}
+  version: {type: integer, minimum: 1}
+  status: {$ref: 'common#/$defs/artifact_status'}
+  owner: {type: string}
+  criticality: {$ref: 'common#/$defs/level'}
+  statement:
+    description: The normative "shall" statement.
+    $ref: 'common#/$defs/non_empty_string'
+  business_intent: {type: string}
+  description: {type: string}
+  acceptance_criteria:
+    type: array
+    items:
+      type: object
+      required: [id, text]
+      additionalProperties: false
+      properties:
+        id: {type: string, pattern: '^AC-\d+$'}
+        text: {$ref: 'common#/$defs/non_empty_string'}
+  nfrs: {$ref: 'common#/$defs/nfr_ids'}
+  components:
+    description: Architecture components that implement this requirement.
+    $ref: 'common#/$defs/component_ids'
+  contracts: {$ref: 'common#/$defs/contract_ids'}
+  verified_by:
+    description: Tests that provide traceable evidence for this requirement.
+    $ref: 'common#/$defs/test_list'
+  documented_in: {$ref: 'common#/$defs/path_list'}
+  links: {$ref: 'common#/$defs/links'}

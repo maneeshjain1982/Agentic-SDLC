@@ -1,0 +1,31 @@
+$id: verification
+title: Verification Record
+description: >
+  Evidence collected after implementation
+  (.sdlc/changes/<CHANGE-ID>/verification.yaml). Append-only: each run is a new entry.
+type: object
+required: [change_id, kind, runs]
+additionalProperties: false
+properties:
+  change_id: {$ref: 'common#/$defs/change_id'}
+  kind: {const: verification}
+  runs:
+    type: array
+    items:
+      type: object
+      required: [id, check, status, recorded_at]
+      additionalProperties: false
+      properties:
+        id: {type: string, pattern: '^VER-\d+$'}
+        check:
+          enum: [unit_tests, integration_tests, performance, static_analysis, architecture, nfr, contract, review, other]
+        command: {type: string}
+        status: {enum: [PASS, FAIL, SKIPPED, ERROR]}
+        recorded_at: {$ref: 'common#/$defs/timestamp'}
+        git_sha: {type: string}
+        subjects:
+          description: Artifact IDs or test references this run provides evidence for.
+          $ref: 'common#/$defs/string_list'
+        evidence:
+          type: array
+          items: {$ref: 'common#/$defs/evidence_item'}

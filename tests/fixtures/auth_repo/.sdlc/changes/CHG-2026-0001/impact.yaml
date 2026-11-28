@@ -1,0 +1,13 @@
+change_id: CHG-2026-0001
+kind: impact
+generated_at: "2026-11-29T10:05:00Z"
+git: {base: main, head: WORKTREE}
+changed_files:
+  - {path: app/auth/service.py, status: M}
+changed_interfaces: []
+seeds: [ARCH-AUTH-SERVICE]
+items:
+  - {node: ARCH-AUTH-SERVICE, node_kind: component, classification: DIRECT, risk: CRITICAL, reason: owns changed file app/auth/service.py, path: [ARCH-AUTH-SERVICE]}
+  - {node: NFR-PERF-001, node_kind: nfr, classification: INDIRECT, risk: HIGH, reason: constrains ARCH-AUTH-SERVICE, path: [ARCH-AUTH-SERVICE, NFR-PERF-001]}
+overall_risk: HIGH
+unmapped_files: []

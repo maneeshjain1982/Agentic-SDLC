@@ -1,0 +1,167 @@
+$id: common
+title: Common SDLC definitions
+description: >
+  Shared building blocks referenced by every other SDLC schema.
+  Schemas use a JSON-Schema subset (see docs/model.md for supported keywords).
+$defs:
+  non_empty_string:
+    type: string
+    minLength: 1
+
+  requirement_id:
+    type: string
+    pattern: '^REQ-[A-Z0-9]+(-[A-Z0-9]+)*$'
+  nfr_id:
+    type: string
+    pattern: '^NFR-[A-Z0-9]+(-[A-Z0-9]+)*$'
+  component_id:
+    type: string
+    pattern: '^ARCH-[A-Z0-9]+(-[A-Z0-9]+)*$'
+  contract_id:
+    type: string
+    pattern: '^API-[A-Z0-9]+(-[A-Z0-9]+)*$'
+  adr_id:
+    type: string
+    pattern: '^ADR-\d{4}$'
+  change_id:
+    type: string
+    pattern: '^CHG-\d{4}-\d{4}$'
+  artifact_id:
+    description: ID of any lifecycle artifact (requirement, NFR, component, contract or ADR).
+    type: string
+    pattern: '^(REQ|NFR|ARCH|API)-[A-Z0-9]+(-[A-Z0-9]+)*$|^ADR-\d{4}$'
+
+  requirement_ids:
+    type: array
+    uniqueItems: true
+    items: {$ref: '#/$defs/requirement_id'}
+  nfr_ids:
+    type: array
+    uniqueItems: true
+    items: {$ref: '#/$defs/nfr_id'}
+  component_ids:
+    type: array
+    uniqueItems: true
+    items: {$ref: '#/$defs/component_id'}
+  contract_ids:
+    type: array
+    uniqueItems: true
+    items: {$ref: '#/$defs/contract_id'}
+  adr_ids:
+    type: array
+    uniqueItems: true
+    items: {$ref: '#/$defs/adr_id'}
+  artifact_ids:
+    type: array
+    uniqueItems: true
+    items: {$ref: '#/$defs/artifact_id'}
+
+  string_list:
+    type: array
+    uniqueItems: true
+    items: {$ref: '#/$defs/non_empty_string'}
+  path_list:
+    description: Repository-relative paths or glob patterns (forward slashes).
+    type: array
+    uniqueItems: true
+    items: {$ref: '#/$defs/non_empty_string'}
+  test_ref:
+    description: "Test reference: 'path/to/test_file.py' or 'path/to/test_file.py::test_name'."
+    type: string
+    pattern: '^[^\s:]+(::[^\s:]+)*$'
+  test_list:
+    type: array
+    uniqueItems: true
+    items: {$ref: '#/$defs/test_ref'}
+
+  timestamp:
+    description: ISO-8601 date or date-time, kept as a string.
+    type: string
+    pattern: '^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?$'
+  level:
+    description: Criticality / risk / severity scale.
+    enum: [LOW, MEDIUM, HIGH, CRITICAL]
+  artifact_status:
+    enum: [draft, proposed, approved, active, deprecated, superseded]
+  change_state:
+    description: Change package lifecycle state (see docs/changes.md for allowed transitions).
+    enum: [draft, planned, in_progress, implemented, verified, reconciled, closed, rejected]
+  verdict:
+    description: Result of a deterministic gate (reconciliation, PR gate).
+    enum: [PASS, WARNING, FAIL]
+  guardian_verdict:
+    description: Result reported by a guardian agent.
+    enum: [PASS, WARNING, DRIFT]
+  impact_class:
+    enum: [DIRECT, INDIRECT, POTENTIAL]
+  drift_type:
+    enum:
+      - REQ-CODE
+      - REQ-TEST
+      - ARCH-CODE
+      - ARCH-API
+      - NFR-CODE
+      - NFR-RUNTIME
+      - API-CODE
+      - API-TEST
+      - ADR-CODE
+      - DOC-CODE
+      - TEST-CODE
+      - SPEC-CHANGED
+      - EVIDENCE-MISSING
+
+  link:
+    description: A typed relationship from this artifact to another artifact.
+    type: object
+    required: [rel, target]
+    additionalProperties: false
+    properties:
+      rel:
+        enum: [refines, depends_on, constrains, implements, verifies, documents, supersedes, consumes, owns, relates_to]
+      target: {$ref: '#/$defs/artifact_id'}
+      note: {type: string}
+  links:
+    type: array
+    items: {$ref: '#/$defs/link'}
+
+  threshold:
+    type: object
+    required: [op, value, unit]
+    additionalProperties: false
+    properties:
+      op: {enum: ['<', '<=', '>', '>=', '==']}
+      value: {type: number}
+      unit: {$ref: '#/$defs/non_empty_string'}
+
+  approval:
+    description: A recorded human decision. Required for high-risk lifecycle changes.
+    type: object
+    required: [by, role, at, decision]
+    additionalProperties: false
+    properties:
+      by: {$ref: '#/$defs/non_empty_string'}
+      role: {$ref: '#/$defs/non_empty_string'}
+      at: {$ref: '#/$defs/timestamp'}
+      decision: {enum: [approved, rejected]}
+      scope: {type: string}
+      note: {type: string}
+
+  evidence_item:
+    description: >
+      A machine-readable piece of evidence. Missing evidence is itself recorded
+      with kind 'missing' so that every finding is backed by an explicit statement.
+    type: object
+    required: [kind]
+    additionalProperties: false
+    properties:
+      kind:
+        enum: [test_result, metric, static_analysis, git_diff, file, review, approval, missing]
+      subject: {type: string}
+      metric: {type: string}
+      value: {type: [number, string, boolean]}
+      unit: {type: string}
+      threshold: {$ref: '#/$defs/threshold'}
+      source: {type: string}
+      location: {type: string}
+      detail: {type: string}
+      git_sha: {type: string}

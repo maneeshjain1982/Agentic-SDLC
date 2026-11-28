@@ -1,0 +1,17 @@
+id: ADR-0001
+kind: adr
+title: Token validation is owned by the Authentication Service
+status: accepted
+date: 2026-01-15
+context: Several services validated tokens independently, producing inconsistent security behaviour.
+decision: Only the Authentication Service validates tokens; other components call API-AUTH-TOKEN.
+consequences: The gateway depends on the Authentication Service for every authenticated request.
+affects: [ARCH-AUTH-SERVICE, ARCH-API-GATEWAY, API-AUTH-TOKEN]
+constraints:
+  - id: TOKEN-VALIDATION-OWNERSHIP
+    type: symbol_ownership
+    description: validate_token may only be defined by the Authentication Service.
+    symbol: validate_token
+    owner: ARCH-AUTH-SERVICE
+    severity: CRITICAL
+documented_in: [docs/adr/0001-token-validation.md]

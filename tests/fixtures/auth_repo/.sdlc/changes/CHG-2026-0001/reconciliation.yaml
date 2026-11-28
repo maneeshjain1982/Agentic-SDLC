@@ -1,0 +1,17 @@
+change_id: CHG-2026-0001
+kind: reconciliation
+generated_at: "2026-11-29T11:05:00Z"
+result: WARNING
+dimensions: {requirements: PASS, architecture: PASS, nfr: PASS, contracts: PASS, tests: PASS, adr: PASS, docs: WARNING}
+drift:
+  - id: DRIFT-1
+    type: DOC-CODE
+    severity: LOW
+    subject: docs/authentication.md
+    constraint: Documentation of a changed component must be reviewed in the same change.
+    evidence:
+      - {kind: missing, subject: docs/authentication.md, detail: file not modified in this change}
+    recommendation: Update docs/authentication.md to describe the new timeout behaviour.
+    blocking: false
+advisory:
+  - {agent: architecture-guardian, verdict: PASS, summary: No boundary violations observed.}

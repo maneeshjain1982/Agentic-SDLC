@@ -1,0 +1,17 @@
+change_id: CHG-2026-0001
+kind: verification
+runs:
+  - id: VER-1
+    check: performance
+    command: python -m pytest tests/test_auth_latency.py
+    status: PASS
+    recorded_at: "2026-11-29T11:00:00Z"
+    git_sha: "0000000"
+    subjects: [NFR-PERF-001]
+    evidence:
+      - kind: metric
+        subject: NFR-PERF-001
+        metric: auth_latency_p95_ms
+        value: 143.2
+        unit: ms
+        threshold: {op: "<", value: 200, unit: ms}

@@ -1,0 +1,13 @@
+id: ARCH-API-GATEWAY
+kind: component
+title: API Gateway
+version: 1
+status: active
+owner: platform-team
+criticality: HIGH
+layer: edge
+responsibilities:
+  - Routes requests and delegates authentication to the Authentication Service.
+code: ["app/gateway/**/*.py"]
+allowed_dependencies: [ARCH-AUTH-SERVICE]
+forbidden_imports: [jwt, app.users]

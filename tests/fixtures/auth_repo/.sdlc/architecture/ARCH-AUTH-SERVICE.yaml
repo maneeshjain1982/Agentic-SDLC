@@ -1,0 +1,18 @@
+id: ARCH-AUTH-SERVICE
+kind: component
+title: Authentication Service
+version: 1
+status: active
+owner: identity-team
+criticality: CRITICAL
+layer: application
+responsibilities:
+  - Owns token validation.
+  - Authenticates users against the user store.
+code: ["app/auth/**/*.py"]
+owns_apis: [API-AUTH-TOKEN]
+allowed_dependencies: [ARCH-USER-STORE]
+security_boundary: true
+assumptions:
+  - User store lookups complete in under 50 ms P95.
+documented_in: [docs/authentication.md]
